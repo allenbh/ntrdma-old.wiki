@@ -173,6 +173,8 @@ ibv_rc_pingpong 192.168.0.7
 
 ## RDMA Basic Performance Testing
 
+### Performance Testing with Qperf
+
 ```sh
 numactl -m1 -N1 -- qperf
 ```
@@ -194,6 +196,11 @@ The NTRDMA driver creates a network device as well as an RDMA device.  After
 loading the NTRDMA driver, look for some new network interfaces to configure.
 Here, we will assume the new device is eth0.
 
+### Configure Interfaces
+
+To do most anything with the network interfaces, we need to assign them ip
+addresses.
+
 ```sh
 sudo ip addr set eth0 169.254.0.1/24
 ```
@@ -202,6 +209,24 @@ sudo ip addr set eth0 169.254.0.1/24
 sudo ip addr set eth0 169.254.0.2/24
 ping 169.254.0.1
 ```
+
+For optimal throughput performance, increase the mtu to something much larger
+than the default Ethernet mtu.  NTRDMA does not place any maximum limit on the
+mtu size.
+
+```sh
+sudo ip link set eth0 mtu 4096
+```
+
+After setting the mtu on both sides, flush out all the previously allocated
+network buffers of the wrong size.  This can be done by flooding the link with
+small icmp ping traffic for a few seconds.
+
+```sh
+sudo ping -f 169.254.0.1
+```
+
+### Performance Testing with Netperf
 
 ```sh
 numactl -m1 -N1 -- netperf
