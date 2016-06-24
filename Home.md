@@ -151,12 +151,22 @@ The ntc\_ntb\_msi module requires that the ntb\_hw\_intel module has been
 loaded with specific parameters.  The parameters are the same on both sides.
 
 ```sh
-sudo tee /etc/modprobe.d/ntc_hw_intel.conf <<EOF
-options ntb_hw_intel b2b_mw_idx=0 b2b_mw_share=0
-options ntb_hw_intel xeon_b2b_usd_bar2_addr64=0
-options ntb_hw_intel xeon_b2b_dsd_bar2_addr64=0
-TODO: double check with my config
+sudo tee /etc/modprobe.d/ntb_hw_intel.conf <<EOF
+# mw configured for ntb_transport
+#options ntb_hw_intel b2b_mw_idx=-1 b2b_mw_share=0
+
+# mw configured for ntb_perf
+#options ntb_hw_intel b2b_mw_idx=0 b2b_mw_share=0
+
+# mw configured for ntrdma
+options ntb_hw_intel b2b_mw_idx=0 b2b_mw_share=1
+options ntb_hw_intel xeon_b2b_usd_bar4_addr64=0 xeon_b2b_dsd_bar4_addr64=0
+options ntb_hw_intel no_msix=1
+
+#debugging
+#options ntb_hw_intel dyndbg=+pmfl
 EOF
+
 sudo modprobe ioatdma
 sudo modprobe ntb_hw_intel
 sudo modprobe ntc_ntb_msi
@@ -183,8 +193,7 @@ numactl -m1 -N1 -- qperf
 ```
 
 ```sh
-numactl -m1 -N1 -- qperf rc_lat
-TODO: fill in the rest
+numactl -N 1 -m 1 -- qperf peer rc_lat rc_rdma_write_lat rc_rdma_read_lat rc_bw rc_rdma_write_bw rc_rdma_read_bw
 ```
 
 In the above commands, `numactl` will force the process to execute and allocate
@@ -229,17 +238,57 @@ small icmp ping traffic for a few seconds.
 sudo ping -f 169.254.0.1
 ```
 
-### Performance Testing with Netperf
+### Throughput Testing with iperf3
 
 ```sh
-numactl -m1 -N1 -- netperf
+numactl -N 1 -m 1 -- iperf3 -s
 ```
 
 ```sh
-numactl -m1 -N1 -- netperf
-TODO: fill in the rest
+numactl -N 1 -m 1 -- iperf3 -c 169.254.0.1
+```
+
+### Latency Testing with Netperf
+
+```sh
+numactl -m1 -N1 -- netserver -D
+```
+
+```sh
+numactl -m1 -N1 -- netperf -H 169.254.0.1 -t TCP_RR
 ```
 
 ## Troubleshooting
+
+If something isn't working, start by turning on dynamic debugging
+```sh
+# Increase the console log level
+sudo sysctl kernel.printk=8
+
+# Enable debugging when loading modules
+sudo tee -a /etc/modprobe.d/ntb_hw_intel.conf <<EOF
+options ntb_hw_intel dyndbg=+pmfl
+EOF
+sudo tee -a /etc/modprobe.d/ntc_ntb_msi.conf <<EOF
+options ntc_ntb_msi dyndbg=+pmfl
+EOF
+sudo tee -a /etc/modprobe.d/ntc_tcp.conf <<EOF
+options ntc_tcp dyndbg=+pmfl
+EOF
+sudo tee -a /etc/modprobe.d/ntrdma.conf <<EOF
+options ntrdma dyndbg=+pmfl
+EOF
+
+# Enable degugging on already loaded modules
+sudo tee /sys/kernel/debug/dynamic_debug/control <<EOF
+module ntb_hw_intel +pmfl
+module ntc_ntb_msi +pmfl
+module ntc_tcp +pmfl
+module ntrdma +pmfl
+EOF
+
+# Monitor output on the system console or
+sudo dmesg
+```
 
 TODO: copy from various emails
