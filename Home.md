@@ -202,11 +202,11 @@ To do most anything with the network interfaces, we need to assign them ip
 addresses.
 
 ```sh
-sudo ip addr set eth0 169.254.0.1/24
+sudo ip addr add 169.254.0.1/24 dev eth0
 ```
 
 ```sh
-sudo ip addr set eth0 169.254.0.2/24
+sudo ip addr add 169.254.0.2/24 dev eth0
 ping 169.254.0.1
 ```
 
@@ -215,7 +215,7 @@ than the default Ethernet mtu.  NTRDMA does not place any maximum limit on the
 mtu size.
 
 ```sh
-sudo ip link set eth0 mtu 4096
+sudo ip link set dev eth0 mtu 4096
 ```
 
 After setting the mtu on both sides, flush out all the previously allocated
