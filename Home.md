@@ -151,8 +151,11 @@ The ntc\_ntb\_msi module requires that the ntb\_hw\_intel module has been
 loaded with specific parameters.  The parameters are the same on both sides.
 
 ```sh
-sudo tee /etc/modprobe.d/ntc_tcp.conf <<EOF
-TODO: copy from my config
+sudo tee /etc/modprobe.d/ntc_hw_intel.conf <<EOF
+options ntb_hw_intel b2b_mw_idx=0 b2b_mw_share=0
+options ntb_hw_intel xeon_b2b_usd_bar2_addr64=0
+options ntb_hw_intel xeon_b2b_dsd_bar2_addr64=0
+TODO: double check with my config
 EOF
 sudo modprobe ioatdma
 sudo modprobe ntb_hw_intel
