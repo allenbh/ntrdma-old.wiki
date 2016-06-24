@@ -190,3 +190,7 @@ numactl -m1 -N1 -- netperf
 numactl -m1 -N1 -- netperf
 TODO: fill in the rest
 ```
+
+## Troubleshooting
+
+TODO: copy from various emails
