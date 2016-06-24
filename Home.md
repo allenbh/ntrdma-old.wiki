@@ -1,22 +1,63 @@
 # NTRDMA
 
-Welcome to the NTRDMA wiki!
+Welcome to the NTRDMA wiki!  Let's get started.
 
 ## Overview
 
+The NTRDMA driver was written to provide an efficient RDMA implementation over
+PCIe Non-Transparent Bridge hardware.
+
 ### The Drivers
 
-* **ntb:** PCIe NTB bus driver
-* **ntb\_hw\_intel:** Intel NTB driver
+The NTRDMA driver has several module dependencies in the kernel.
+
+* **ntb:** PCIe Non-Transparent Bridge bus driver
+* **ntb\_hw\_intel:** Intel NTB hardware driver
 * **ioatdma:** Intel IO Acceleration Technology DMA engine driver
 * **ntc:** Abstract "non-transparent channel" bus driver
-* **ntc\_virt:** Kernel-virtual memory mapping library for ntc
-* **ntc\_phys:** Physical dma-mapping library for ntc
-* **ntc\_tcp:** TCP socket NTC driver for development without hardware
+* **ntc\_tcp:** TCP NTC driver for development without hardware
 * **ntc\_ntb\_msi:** NTB NTC driver with some hardware-specific workarounds
 * **ntrdma:** Infiniband verbs driver for PCIe non-transparent bridge
+* **ib\_uverbs:** Infiniband user space verbs support driver
+
+## Quick Start: User Space Library and Dependencies
+
+```sh
+# Red Hat
+sudo yum install libibverbs-devel libibverbs-util
+# Fedora
+sudo dnf install libibverbs-devel libibverbs-util
+# Debian
+sudo apt-get install libibverbs-dev ibverbs-utils
+```
+
+```sh
+git clone https://github.com/ntrdma/libntrdma.git
+cd libntrdma
+libtoolize
+aclocal
+autoconf
+autoheader
+automake
+./configure --libdir=/usr/lib64
+make
+sudo make install
+sudo cp ntrdma.driver /etc/libibverbs.d
+```
+
+Optional, for basic performance testing, download and follow the included
+instructions to install qperf and netperf.
+
+```sh
+wget https://www.openfabrics.org/downloads/qperf/qperf-0.4.9.tar.gz
+wget ftp://ftp.netperf.org/netperf/netperf-2.7.0.tar.bz2
+```
 
 ## Quick Start: NTRDMA over TCP
+
+The NTRDMA driver can be loaded and used without any NTB hardware present.
+This allows driver and application development and functional testing on
+generic hardware or virtual machine instances.
 
 ### Installation
 
@@ -35,20 +76,8 @@ make olddefconfig
 make all
 sudo make modules_install
 sudo make install
-```
-
-```sh
-git clone https://github.com/ntrdma/libntrdma.git
-cd libntrdma
-libtoolize
-aclocal
-autoconf
-autoheader
-automake
-./configure --libdir=/usr/lib64
-make
-sudo make install
-sudo cp ntrdma.driver /etc/libibverbs.d
+# boot into the new kernel
+sudo reboot
 ```
 
 ### Module Loading
@@ -87,6 +116,10 @@ ibv_rc_pingpong 192.168.0.7
 
 ## Quick Start: NTRDMA over PCIe NTB
 
+### Hardware setup
+
+TODO: bios configuration for ntb
+
 ### Installation
 
 ```sh
@@ -108,20 +141,8 @@ make olddefconfig
 make all
 sudo make modules_install
 sudo make install
-```
-
-```sh
-git clone https://github.com/ntrdma/libntrdma.git
-cd libntrdma
-libtoolize
-aclocal
-autoconf
-autoheader
-automake
-./configure --libdir=/usr/lib64
-make
-sudo make install
-sudo cp ntrdma.driver /etc/libibverbs.d
+# boot into the new kernel
+sudo reboot
 ```
 
 ### Module Loading
